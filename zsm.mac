@@ -1880,11 +1880,11 @@ ZOUT0:	call	REQCHR
 	db	','
 	call	EVALREG
 	cp	RNAME		; ensure single register
-	jp	nz,OERROR
+	jr	nz,ZOERR
 	ld	hl,(VAL)
 	ld	a,h
 	or	a
-	jp	nz,OERROR	; IXH,IXL,IYH,IYL not permitted
+	jr	nz,ZOERR	; IXH,IXL,IYH,IYL not permitted
 	ld	a,0EDh
 	call	EMITB
 	ld	a,l
@@ -1896,6 +1896,8 @@ ZOUT0:	call	REQCHR
 	pop	hl
 	ld	a,l
 	jp	EMITB
+ZOERR:	pop	hl
+	jp	OERROR
 ;
 ;	TSTIO	p		; Z180
 ;
