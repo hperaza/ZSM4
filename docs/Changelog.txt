@@ -1036,4 +1036,15 @@ Changelog
 
 - Allow future two-digit minor version numbers (e.g. '4.10')
 
+- Implemented a M80-like variation of the DS/DEFS directive that initializes
+  the reserved space with a constant value, e.g.:
+
+	ds	35,'A'		; reserve 35 bytes, initialized with the
+				; value of "A" (or 65 or 41h).
+
+  (requested by 'dontyetknowmyusername' on Jun 11 2022 on GitHub.) The value
+  must be an 8-bit constant, or an error will be generated. The /M command
+  line switch (initialize DS/DEFS space to zero) has no effect on the new
+  variation of the directive.
+
 
