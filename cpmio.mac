@@ -69,7 +69,8 @@ LBUFSZ	equ	512		; listing buffer size
 
 	cseg
 
-VSNMSG:	db	'Z80/Z180/Z280 Macro-Assembler V',VER1,'.',VER2
+VSNMSG:	db	'Z80/Z180/Z280 Macro-Assembler V'
+	ZSMVER	%VER1,%VER2
 	db	0
 
 	SUBTTL	Initializations and command loop
@@ -148,13 +149,13 @@ PROCESS:
 	ld	de,FCB2		; set up REL file FCB
 	call	MKFCB
 	jp	c,CMDERR
-	call	GETOPT
 	call	TSTFCB
 	jp	c,CMDERR
 	cp	'Z'
 	jr	nz,PR1
 	ld	a,'='		; special case of implicit REL
 PR1:	ld	(OFLAG),a
+	call	GETOPT
 	push	hl
 	ld	hl,RELEXT
 	call	ADDEXT		; set up extension
@@ -177,10 +178,10 @@ PR2:	inc	hl		; skip delimiter
 	ld	de,FCB3		; set up PRN file FCB
 	call	MKFCB
 	jp	c,CMDERR
-	call	GETOPT
 	call	TSTFCB
 	jp	c,CMDERR
 	ld	(LFLAG),a
+	call	GETOPT
 	push	hl
 	ld	hl,PRNEXT
 	call	ADDEXT		; set up extension
@@ -196,13 +197,14 @@ PR3:	cp	'='
 	ld	de,FCB1		; set up source FCB
 	call	MKFCB
 	jp	c,CMDERR
-	call	GETOPT
 	call	TSTFCB
 	jp	c,CMDERR
 	cp	'Y'
+	jr	nz,PR4
 	ld	hl,SM5
-	jp	z,CLINE		; input device can't be LPT:
-	ld	(IFLAG),a
+	jp	CLINE		; input device can't be LPT:
+PR4:	ld	(IFLAG),a
+	call	GETOPT
 	ld	hl,ASMEXT
 	call	ADDEXT		; set up extension
 
