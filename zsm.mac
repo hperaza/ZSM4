@@ -206,9 +206,9 @@
 
 	.Z80
 
-	ident	'ZSM4.7'
-
 	include	ZSM.INC
+
+	ZSMID	%VER1,%VER2
 
 	.SFCOND
 
@@ -1293,7 +1293,7 @@ S68:	ld	a,(OPCODE)
 S68A:	ld	hl,(VAL)
 	ld	a,(PCFLAG)	; fetch PC relative flag
 	or	a		; PC relative value?
-	jr	z,S68B		; skip PC relative
+	jr	z,S68B		; no, skip
 	ex	de,hl
 	call	GETPPC		; get effective PC value
 	ex	de,hl
@@ -4854,9 +4854,15 @@ S301:	ld	a,(NEWSYM)
 	and	UNDEF		; UNDEF bit set?
 	jr	nz,S305		; handle like new symbol if yes
 
+ if 0
 	ld	a,(hl)
 	and	EXTSYM		; External bit set?
 	jr	nz,S304		; multi-defined error if yes
+ else
+	ld	a,(EVMODE)
+	and	EXTSYM		; External bit set?
+	jr	nz,S302		; expression error if yes
+ endif
 
 	ld	a,c
 	and	0F0h
@@ -4874,6 +4880,16 @@ S304:	ld	a,(PASSNO)
 	call	MERROR		; else output multi defined error
 	jr	S306
 S303:	call	SETMDF		; set multi defined flag
+	jr	S306
+
+S302:	ld	a,(hl)
+	and	NOT EXTSYM
+	or	UNDEF
+	ld	(hl),a
+	ld	a,(PASSNO)
+	or	a
+	jr	z,S306
+	call	DEBEND
 	jr	S306
 ;
 ;	New symbol
@@ -4960,8 +4976,8 @@ S307:	call	EVALNEW
 	ld	(LENDS),hl
 	ld	a,1
 	ld	(DSFLAG),a
-	ld	a,(EVMODE)
-	or	a
+	ld	a,(EVMODE)	; check symbol mode
+	and	NOT GBLSYM	; ignore Public bit
 	jp	nz,RELERR
 	ret
 ;
@@ -6610,7 +6626,9 @@ NUMOP8	equ	($ - OPCOD8)/(8+4)
 ;		COMMON DATA AREA
 ;-----------------------------------------------------------------------
 
-HOFMSG:	db	0Ch,'ZSM ',VER1,'.',VER2,TAB,'Source file: '
+HOFMSG:	db	0Ch,'ZSM '
+	ZSMVER	%VER1,%VER2
+	db	TAB,'Source file: '
 HOFNAM:	db	'         ',TAB
 HOFDAT:	db	'             '
 HOFTIM:	db	'        ',TAB,'Page '
@@ -6644,7 +6662,7 @@ LENDS:	ds	2	; for DEFS
 CURSEG:	ds	1	; current segment: 40h=CODE, 80h=DATA, C0h=COMMON
 CSSIZE:	ds	2	; code segment size
 DSSIZE:	ds	2	; data segment size
-CURCMN:	ds	2	; pointer to current COMMON segemt
+CURCMN:	ds	2	; pointer to current COMMON segment
 LASTCM:	ds	2	; pointer to last selected COMMON segment
 PTR1:	ds	2	; points to next char in REC
 PASSNO:	ds	1	; current pass: 0=pass 1, FF=pass 2
@@ -6673,7 +6691,6 @@ SAVCHN:	ds	2	; saved contents of EXTCHN	! change !
 SAVCMN:	ds	2	; saved contents of CMNPTR	! order  !
 
 LPFLAG:	ds	1	; listing line pending flag
-LSTCNT:	ds	1	; character count of object code field in listing
 LFLAG:	ds	1	; listing flag:'A-D' = PRN file destn drive
 			; 'Z' = no listing; 'X' = listing to screen
 			; 'Y' = listing to screen, errors echoed to printer
