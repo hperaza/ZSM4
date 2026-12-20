@@ -1,10 +1,28 @@
 FALSE	equ	0		; fiction
 TRUE	equ	NOT FALSE	; stranger than fiction
 
-VER	equ	47		; version number
+VER1	equ	4		; major version number
+VER2	equ	9		; minor version number (1 or 2 decimal digits)
 
-VER1	equ	VER/10+'0'	; most significant version digit
-VER2	equ	VER MOD 10+'0'	; least significant version digit
+ZSMID	MACRO	MAJOR,MINOR	; macro to generate task ID
+	local	mlen
+mlen	defl	0
+	IRPC	X,&MINOR
+mlen	defl	mlen+1		;; count minor version digits
+	ENDM
+TSKID	MACRO	V1,S,V2
+	IDENT	'ZSM&V1&S&V2'
+	ENDM
+	IF	mlen LT 2
+	TSKID	MAJOR,<.>,MINOR	;; 1-digit minor version -> ZSMx.y
+	ELSE
+	TSKID	MAJOR,,MINOR	;; 2-digit minor version -> ZSMxyy
+	ENDIF
+	ENDM
+
+ZSMVER	MACRO	MAJOR,MINOR	; macro to generate version string
+	db	'&MAJOR','.','&MINOR'
+	ENDM
 
 CR	equ	13
 LF	equ	10
