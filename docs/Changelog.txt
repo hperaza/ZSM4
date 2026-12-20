@@ -1047,4 +1047,7 @@ Changelog
   line switch (initialize DS/DEFS space to zero) has no effect on the new
   variation of the directive.
 
+- Fixed a bug in the OUT0 instruction processing that caused the assembler
+  to crash when an invalid OUT0 syntax was encountered.
+
 
