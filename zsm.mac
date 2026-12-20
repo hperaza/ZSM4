@@ -355,6 +355,8 @@ S401:	ld	a,(PASSNO)
 	ld	a,(DSFLAG)	; DEFS,DS and pass 2?
 	and	e
 	jr	z,S402		; branch if not
+	dec	a		; initialized DS? (e.g. DS 10,'A')
+	jr	nz,S402		; yes, ignore ZERODS and don't update loc
 	ld	a,(ZERODS)	; initialize DS to zeros?
 	or	a
 	jr	nz,S403		; branch if yes
@@ -4972,14 +4974,34 @@ CMPSYM:	ld	hl,(SYMADR)
 ;
 ;	DEFS, DS
 ;
-S307:	call	EVALNEW
+S307:	call	EVALNEW		; evaluate argument (bytes to reserve)
 	ld	(LENDS),hl
 	ld	a,1
-	ld	(DSFLAG),a
+	ld	(DSFLAG),a	; set DS flag
 	ld	a,(EVMODE)	; check symbol mode
 	and	NOT GBLSYM	; ignore Public bit
 	jp	nz,RELERR
-	ret
+	call	GNC
+	cp	','		; second argument given?
+	ret	nz		; no, return
+	call	EVALNEW		; else get it
+	ld	a,(EVMODE)
+	call	REQ8U		; require 8-bit value
+	ret	nz		; not and 8-bit constant, return
+	ld	a,2
+	ld	(DSFLAG),a	; say we have an initialized DS
+	ld	hl,(LENDS)	; get length of space to reserve
+S307A:	ld	a,h
+	or	l		; zero?
+	ret	z		; yes, we're done
+	ld	a,(PASSNO)
+	bit	0,a		; second pass?
+	push	hl
+	ld	a,(VAL)
+	call	nz,WOBJ		; yes, emit byte (but not to the listing)
+	pop	hl
+	dec	hl		; decrement counter
+	jr	S307A		; and loop
 ;
 ;	DEFB, DEFC, DEFM, DEFZ, DB, DC
 ;

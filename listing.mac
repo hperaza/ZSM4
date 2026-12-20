@@ -142,7 +142,14 @@ S411:	ld	(hl),'('
 	call	CNV2HX
 	inc	hl
 	ld	(hl),')'
-	ret
+	ld	a,(DSFLAG)
+	dec	a		; initialized/filled DEFS/DS?
+	ret	z		; no, return
+	inc	hl
+	ld	(hl),'*'
+	inc	hl
+	ld	a,(VAL)
+	jp	CNV2HX		; else output fill value to listing
 ;
 ;	Process the listing output if required
 ;
