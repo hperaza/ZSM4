@@ -1006,3 +1006,34 @@ Changelog
 - Numeric parsing: report error if a digit is above the numeric base (thanks
   to Ladislau, who reported it).
 
+
+21/04/22
+
+- Bug fix: ignore Public bit when validating DS/DEFS argument. The bug caused
+  an erroneous R error in cases like the following:
+
+		public	length
+	length	equ	10
+	buff:	ds	length
+
+- Bug fix: ignore old External mode when assigning a new value to a DEFL
+  variable. The bug caused an erroneous M error in cases like the following:
+
+		extrn	eref
+	val	defl	0
+	val	defl	1	; OK
+	val	defl	eref	; OK
+	val	defl	5	; erroneous M error
+
+
+11/05/26
+
+- Bug fix (CP/M version): an option specified after a device name was ignored,
+  e.g. the /U option was ignored in 'ZSM4 test,tty:/u=test'
+
+
+20/12/26
+
+- Allow future two-digit minor version numbers (e.g. '4.10')
+
+
