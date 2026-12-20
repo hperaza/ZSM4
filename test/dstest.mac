@@ -1,0 +1,14 @@
+	dseg
+
+	extrn	ext
+
+val	equ	55h
+
+	ds	10,'a'		; M80 allows this
+	ds	10,10		; and this
+	ds	10,'ab'		; error
+	ds	100,'abc'	; error
+	ds	20,val		; OK
+	ds	20,ext		; error
+
+	end

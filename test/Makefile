@@ -11,6 +11,7 @@ SRCS = 128.mac \
 	common.mac \
 	defz.mac \
 	dseg0.mac \
+	dstest.mac \
 	dszero.mac \
 	even.mac \
 	expr2.mac \
