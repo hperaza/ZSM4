@@ -36,6 +36,8 @@
 	extrn	GNC,PTR1,UCASE,IDBUF,IDLEN,MCHECK,ERRFLG
 	extrn	NEWSYM,SYMTBL,SYMADR,IDADR,VAL,CMNPTR
 	extrn	SYMPTR,SYMMOD,OPCODES,OPLEN,EVFLGS
+
+	cseg
 ;
 ;	ID - Collect ID and place in IDBUF
 ;	Returns delimiter character in A, symbol length in IDLEN
@@ -131,10 +133,8 @@ ADDSYM:	xor	a
 	ld	de,(SYMTBL)	; no conflict with reg names
 	ld	c,5
 	call	SYMLUK		; lookup symbol
-	push	hl		; save table ptr
 	ld	(SYMADR),hl	; save address for EQU
 	ld	(IDADR),de
-	pop	hl		; restore symbol table ptr
 	ret	nc		; return if already there, else continue below
 ;
 ;	SYMENT - Enter a symbol into the symbol table

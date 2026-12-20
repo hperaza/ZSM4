@@ -38,7 +38,7 @@
 
 	extrn	HDRBUF,HOFEND,HOFPG,HOFMSG,ERRFLG,ERRCNT,MACFLG
 	extrn	INCLVL,LEN,LENDS,LSTOPT,MACPTR,CONDSP,VAL,EQUFLG
-	extrn	LBLFLG,DSFLAG,DBWFLG,CLINE,PC,EVMODE,CURSEG,CURLNE
+	extrn	LBLFLG,DSFLAG,DBWFLG,CLINE,EVMODE,CURSEG,CURLNE
 	extrn	LFLAG,UFLAG,SYMPTR,SYMTBL,TITLEB,SBTTLB,IFLIST
 	extrn	NOLIST
 
@@ -408,16 +408,14 @@ PLINE2:	ld	a,(CURLNE)
 
 	ld	a,(LFLAG)	; get list flag
 	cp	'Z'		; Z = no print, errors to console
-	jp	z,PLINE3	; skip print, but send errors
+	jr	z,PLINE3	; skip print, but send errors
 	cp	'X'		; list to console only
 	jp	z,CLINE
 	cp	'Y'		; errors to printer?
 	jr	nz,PLINE3
-	push	af		; save list flag
 	push	hl		; save ptr line buffer
 	call	CLINE		; listing to console
 	pop	hl		; recover line buff ptr
-	pop	af		; get list flag
 	ld	a,(ERRFLG)	; fetch error flag
 	cp	' '		; blank?
 	jp	nz,WLINE	; errors to printer
@@ -434,7 +432,6 @@ PLINE3:	ld	a,(ERRFLG)	; fetch error flag
 	cp	'Z'		; listing supressed?
 	ret	z		; done if yes
 				; else listing to disk .PRN file
-	push	hl		; save line buffer ptr
 PRNOPT:	ld	a,(hl)		; fetch char from line buffer
 	or	a		; is char terminator?
 	jr	z,PRCRLF	; exit loop if yes
@@ -444,9 +441,7 @@ PRNOPT:	ld	a,(hl)		; fetch char from line buffer
 PRCRLF:	ld	a,CR		; end with a newline
 	call	WNB
 	ld	a,LF
-	call	WNB
-	pop	hl		; recover buffer ptr
-	ret			; done
+	jp	WNB		; done
 ;
 ;	CNV2HX - Convert contents of A reg to hex characters
 ;	and place in buffer pointed to by HL
